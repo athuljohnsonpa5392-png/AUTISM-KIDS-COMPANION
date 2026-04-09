@@ -1,0 +1,312 @@
+{% extends "base.html" %}
+{% block title %}Create Task{% endblock %}
+
+{% block extra_css %}
+<style>
+    .create-shell {
+        position: relative;
+    }
+
+    .task-create-card {
+        background: rgba(255, 255, 255, 0.92);
+        border: 1px solid rgba(16, 34, 29, 0.1);
+    }
+
+    .recording-on {
+        animation: pulseMic 1s infinite;
+    }
+
+    .status-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        margin-top: 0.35rem;
+        padding: 0.2rem 0.55rem;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        background: rgba(15, 118, 110, 0.12);
+        color: #0b5f5a;
+    }
+
+    @keyframes pulseMic {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.08); }
+        100% { transform: scale(1); }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center create-shell reveal-up">
+    <div class="col-lg-7 col-md-9">
+
+        <div class="card shadow border-0 rounded-4 task-create-card interactive-card">
+            <div class="card-body p-4 p-lg-5">
+
+                <div class="text-center mb-4">
+                    <i class="bi bi-mic fs-1 text-primary" id="micIcon"></i>
+                    <h3 class="mt-2">Create Autism Kids Companion Task</h3>
+                    <p class="text-muted small">
+                        Upload audio and schedule supportive visual activities
+                    </p>
+                </div>
+
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+
+                    <!-- Prompt -->
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            Prompt
+                        </label>
+                        {{ form.prompt }}
+                        <div class="form-text">
+                            Optional. If audio is uploaded, prompt is generated automatically.
+                        </div>
+                        <div class="form-text text-end" id="promptCounter">0 chars</div>
+                        {{ form.prompt.errors }}
+                    </div>
+
+                    <!-- Language -->
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            Language
+                        </label>
+                        {{ form.language }}
+                        {{ form.language.errors }}
+                    </div>
+
+                    <!-- Scheduled Time -->
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            Scheduled Time
+                        </label>
+                        {{ form.scheduled_time }}
+                        <div class="form-text">
+                            mm/dd/yyyy, --:-- --
+                        </div>
+                        {{ form.scheduled_time.errors }}
+                    </div>
+
+                    <!-- Audio -->
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">
+                            Audio
+                        </label>
+                        {{ form.audio }}
+                        <div class="d-flex gap-2 mt-2">
+                            <button type="button" class="btn btn-outline-primary btn-sm" id="startRecordingBtn">
+                                Start Recording
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary btn-sm" id="stopRecordingBtn" disabled>
+                                Stop Recording
+                            </button>
+                        </div>
+                        <audio id="recordedPreview" class="mt-2 w-100" controls style="display:none;"></audio>
+                        <div id="liveTranscriptionStatus" class="form-text mt-1"></div>
+                        <div id="statusChip" class="status-chip d-none">
+                            <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                            <span id="statusChipText">Working...</span>
+                        </div>
+                        {{ form.audio.errors }}
+                    </div>
+
+                    <!-- Submit -->
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary btn-lg rounded-pill magnetic-btn">
+                            <i class="bi bi-calendar-check me-2"></i>
+                            Schedule Task
+                        </button>
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% include "partials/footer.html" %}
+<script>
+    (function () {
+        const audioInput = document.getElementById("id_audio");
+        const promptInput = document.getElementById("id_prompt");
+        const statusEl = document.getElementById("liveTranscriptionStatus");
+        const startBtn = document.getElementById("startRecordingBtn");
+        const stopBtn = document.getElementById("stopRecordingBtn");
+        const previewEl = document.getElementById("recordedPreview");
+        const promptCounter = document.getElementById("promptCounter");
+        const micIcon = document.getElementById("micIcon");
+        const statusChip = document.getElementById("statusChip");
+        const statusChipText = document.getElementById("statusChipText");
+        let mediaRecorder = null;
+        let recordingChunks = [];
+
+        if (!audioInput || !promptInput || !statusEl || !startBtn || !stopBtn || !previewEl || !promptCounter || !micIcon || !statusChip || !statusChipText) {
+            return;
+        }
+
+        const setPromptCount = () => {
+            promptCounter.textContent = `${promptInput.value.length} chars`;
+        };
+
+        const showChip = (text, loading) => {
+            statusChip.classList.remove("d-none");
+            statusChipText.textContent = text;
+            statusChip.querySelector(".spinner-border").style.display = loading ? "inline-block" : "none";
+        };
+
+        const hideChip = () => {
+            statusChip.classList.add("d-none");
+        };
+
+        const getCookie = (name) => {
+            const cookies = document.cookie ? document.cookie.split(";") : [];
+            for (const rawCookie of cookies) {
+                const cookie = rawCookie.trim();
+                if (cookie.startsWith(name + "=")) {
+                    return decodeURIComponent(cookie.slice(name.length + 1));
+                }
+            }
+            return "";
+        };
+
+        const getCsrfToken = () => {
+            const fromCookie = getCookie("csrftoken");
+            if (fromCookie) {
+                return fromCookie;
+            }
+            const hidden = document.querySelector("input[name='csrfmiddlewaretoken']");
+            return hidden ? hidden.value : "";
+        };
+
+        const transcribeFile = async (file) => {
+            if (!file) {
+                statusEl.textContent = "";
+                return;
+            }
+
+            statusEl.textContent = "Transcribing audio...";
+            statusEl.className = "form-text text-primary mt-1";
+            showChip("Transcribing", true);
+
+            const data = new FormData();
+            data.append("audio", file);
+
+            try {
+                const response = await fetch("{% url 'tasks:transcribe_live' %}", {
+                    method: "POST",
+                    credentials: "same-origin",
+                    headers: {
+                        "X-CSRFToken": getCsrfToken()
+                    },
+                    body: data
+                });
+
+                const contentType = (response.headers.get("content-type") || "").toLowerCase();
+                let payload = {};
+                if (contentType.includes("application/json")) {
+                    payload = await response.json();
+                } else {
+                    const raw = await response.text();
+                    payload = { success: false, error: raw ? "Server returned an unexpected response." : "" };
+                }
+                if (!response.ok || !payload.success) {
+                    statusEl.textContent = payload.error || "Unable to transcribe this file.";
+                    statusEl.className = "form-text text-danger mt-1";
+                    showChip("Transcription failed", false);
+                    setTimeout(hideChip, 1800);
+                    return;
+                }
+
+                promptInput.value = payload.prompt || "";
+                setPromptCount();
+                statusEl.textContent = "Prompt generated from audio.";
+                statusEl.className = "form-text text-success mt-1";
+                showChip("Prompt updated", false);
+                setTimeout(hideChip, 1500);
+            } catch (error) {
+                statusEl.textContent = "Live transcription failed. You can still submit normally.";
+                statusEl.className = "form-text text-danger mt-1";
+                showChip("Transcription failed", false);
+                setTimeout(hideChip, 1800);
+            }
+        };
+
+        promptInput.addEventListener("input", setPromptCount);
+        setPromptCount();
+
+        audioInput.addEventListener("change", async () => {
+            const file = audioInput.files && audioInput.files[0];
+            await transcribeFile(file);
+        });
+
+        startBtn.addEventListener("click", async () => {
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                statusEl.textContent = "Live recording is not supported in this browser.";
+                statusEl.className = "form-text text-danger mt-1";
+                return;
+            }
+
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                mediaRecorder = new MediaRecorder(stream);
+                recordingChunks = [];
+
+                mediaRecorder.ondataavailable = (event) => {
+                    if (event.data && event.data.size > 0) {
+                        recordingChunks.push(event.data);
+                    }
+                };
+
+                mediaRecorder.onstop = async () => {
+                    const blobType = mediaRecorder.mimeType || "audio/webm";
+                    const audioBlob = new Blob(recordingChunks, { type: blobType });
+                    const audioFile = new File([audioBlob], "live_recording.webm", { type: blobType });
+
+                    previewEl.src = URL.createObjectURL(audioBlob);
+                    previewEl.style.display = "block";
+
+                    // Try to attach recorded file to the form file input as well.
+                    try {
+                        const dt = new DataTransfer();
+                        dt.items.add(audioFile);
+                        audioInput.files = dt.files;
+                    } catch (e) {
+                        // Ignore if browser blocks programmatic file assignment.
+                    }
+
+                    await transcribeFile(audioFile);
+
+                    stream.getTracks().forEach((track) => track.stop());
+                };
+
+                mediaRecorder.start();
+                startBtn.disabled = true;
+                stopBtn.disabled = false;
+                micIcon.classList.add("recording-on", "text-danger");
+                statusEl.textContent = "Recording... speak now.";
+                statusEl.className = "form-text text-primary mt-1";
+                showChip("Recording...", true);
+            } catch (error) {
+                statusEl.textContent = "Microphone permission denied or unavailable.";
+                statusEl.className = "form-text text-danger mt-1";
+                showChip("Microphone unavailable", false);
+                setTimeout(hideChip, 1800);
+            }
+        });
+
+        stopBtn.addEventListener("click", () => {
+            if (mediaRecorder && mediaRecorder.state === "recording") {
+                mediaRecorder.stop();
+            }
+            startBtn.disabled = false;
+            stopBtn.disabled = true;
+            micIcon.classList.remove("recording-on", "text-danger");
+        });
+    })();
+</script>
+{% endblock %}

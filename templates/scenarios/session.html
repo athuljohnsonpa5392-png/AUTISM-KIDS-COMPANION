@@ -1,0 +1,347 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Header Section -->
+    <div class="row mb-4">
+        <div class="col">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'scenarios:list' %}">Scenarios</a></li>
+                    <li class="breadcrumb-item active">{{ session.scenario.name }}</li>
+                </ol>
+            </nav>
+            
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="display-5 fw-bold">{{ session.scenario.name }}</h1>
+                    <p class="lead text-muted">{{ session.scenario.description }}</p>
+                </div>
+                <span class="badge bg-primary fs-6">
+                    <i class="bi bi-list-ol"></i> {{ session.scenario.get_prompts|length }} Steps
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Progress Section -->
+    <div class="card shadow-sm mb-4 border-0">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-graph-up"></i> Progress
+                </h5>
+                <span class="badge bg-info">
+                    {{ session.current_step }} / {{ session.scenario.get_prompts|length }}
+                </span>
+            </div>
+            
+            <!-- Progress Bar -->
+            <div class="progress" style="height: 20px; border-radius: 10px;">
+                {% with total=session.scenario.get_prompts|length %}
+                {% with progress=session.current_step %}
+                <div class="progress-bar progress-bar-striped progress-bar-animated bg-success" 
+                     role="progressbar" 
+                     style="width: {% widthratio progress total 100 %}%;"
+                     aria-valuenow="{{ progress }}" 
+                     aria-valuemin="0" 
+                     aria-valuemax="{{ total }}">
+                </div>
+                {% endwith %}
+                {% endwith %}
+            </div>
+            
+            <div class="d-flex justify-content-between mt-2">
+                <small class="text-muted">0%</small>
+                <small class="text-muted">50%</small>
+                <small class="text-muted">100%</small>
+            </div>
+            
+            <div class="text-center mt-3">
+                <span class="badge bg-light text-dark border">
+                    <i class="bi bi-check-circle-fill text-success"></i>
+                    {{ session.current_step }} steps completed
+                </span>
+                <span class="badge bg-light text-dark border ms-2">
+                    <i class="bi bi-clock text-warning"></i>
+                    {{ session.scenario.get_prompts|length|add:"-session.current_step" }} steps remaining
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Generated Images Gallery -->
+    {% if session.images %}
+    <div class="card shadow-sm mb-4 border-0">
+        <div class="card-header bg-white border-0">
+            <h4 class="card-title mb-0">
+                <i class="bi bi-images text-primary"></i> Generated Images
+                <span class="badge bg-primary rounded-pill ms-2">{{ session.images|length }}</span>
+            </h4>
+        </div>
+        <div class="card-body">
+            <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+                {% for image in session.images %}
+                <div class="col">
+                    <div class="card h-100 border-0 shadow-sm image-card">
+                        <div class="card-header bg-light">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0">
+                                    <span class="badge bg-primary rounded-circle p-2 me-2">
+                                        {{ forloop.counter }}
+                                    </span>
+                                    Step {{ forloop.counter }}
+                                </h5>
+                                <button class="btn btn-sm btn-outline-primary view-image-btn" 
+                                        data-image="{{ image }}"
+                                        data-step="{{ forloop.counter }}">
+                                    <i class="bi bi-zoom-in"></i> Enlarge
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body text-center p-3">
+                            <img src="data:image/png;base64,{{ image }}" 
+                                 class="img-fluid rounded shadow-sm generated-image"
+                                 alt="Step {{ forloop.counter }}"
+                                 style="max-height: 200px; object-fit: contain; cursor: pointer;"
+                                 data-bs-toggle="modal" 
+                                 data-bs-target="#imageModal"
+                                 data-image="{{ image }}"
+                                 data-step="{{ forloop.counter }}">
+                            
+                            <!-- FIXED: Removed the index filter -->
+                            {% with prompts=session.scenario.get_prompts %}
+                            {% if forloop.counter0 < prompts|length %}
+                            <p class="text-muted mt-3 mb-0 small">
+                                <i class="bi bi-chat-left-text"></i>
+                                Step {{ forloop.counter }}
+                            </p>
+                            {% endif %}
+                            {% endwith %}
+                        </div>
+                        <div class="card-footer bg-transparent border-top">
+                            <small class="text-muted">
+                                <i class="bi bi-clock"></i> Generated automatically
+                            </small>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <!-- Empty State -->
+    <div class="card shadow-sm mb-4 border-0 text-center py-5">
+        <div class="card-body">
+            <div class="display-1 text-muted mb-3">
+                <i class="bi bi-image"></i>
+            </div>
+            <h4 class="text-muted">No Images Generated Yet</h4>
+            <p class="text-muted">Click the button below to generate your first image!</p>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Action Section -->
+    <div class="card shadow-sm border-0">
+        <div class="card-body text-center p-5">
+            {% if not session.is_done %}
+            <div class="mb-4">
+                <div class="display-4 text-success mb-3">
+                    <i class="bi bi-magic"></i>
+                </div>
+                <h3>Ready for Next Step!</h3>
+                <p class="text-muted">
+                    <!-- FIXED: Simple text instead of index filter -->
+                    {% with prompts=session.scenario.get_prompts %}
+                    {% if session.current_step < prompts|length %}
+                    Next: <strong>Step {{ session.current_step|add:1 }}</strong>
+                    {% endif %}
+                    {% endwith %}
+                </p>
+            </div>
+            
+            <div class="d-grid gap-3 d-md-flex justify-content-center">
+                <a href="{% url 'scenarios:generate_step' session.id %}" 
+                   class="btn btn-success btn-lg px-5 py-3 generate-btn">
+                    <i class="bi bi-lightning-charge-fill"></i>
+                    Generate Step {{ session.current_step|add:1 }}
+                </a>
+                
+                <a href="{% url 'scenarios:list' %}" class="btn btn-outline-secondary btn-lg px-4">
+                    <i class="bi bi-arrow-left"></i> Back to Scenarios
+                </a>
+            </div>
+            
+            <div class="mt-4">
+                <div class="alert alert-info d-inline-flex align-items-center">
+                    <i class="bi bi-info-circle-fill me-2"></i>
+                    <small>Each click generates one step. You can pause and continue anytime.</small>
+                </div>
+            </div>
+            {% else %}
+            <!-- Completion State -->
+            <div class="mb-4">
+                <div class="display-1 text-success mb-3">
+                    🎉
+                </div>
+                <h2 class="text-success">Scenario Completed!</h2>
+                <p class="lead">You've successfully completed all {{ session.scenario.get_prompts|length }} steps.</p>
+            </div>
+            
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="card bg-light border-0">
+                        <div class="card-body">
+                            <h5><i class="bi bi-trophy text-warning"></i> Achievement</h5>
+                            <p class="mb-0">Completed {{ session.scenario.name }}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card bg-light border-0">
+                        <div class="card-body">
+                            <h5><i class="bi bi-clock-history text-info"></i> Timeline</h5>
+                            <p class="mb-0">Started {{ session.created_at|timesince }} ago</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-4">
+                <div class="d-grid gap-3 d-md-flex justify-content-center">
+                    <a href="{% url 'scenarios:list' %}" class="btn btn-primary btn-lg px-5">
+                        <i class="bi bi-list-ul"></i> Explore More Scenarios
+                    </a>
+                    <a href="{% url 'word_games:list' %}" class="btn btn-outline-primary btn-lg px-5">
+                        <i class="bi bi-puzzle"></i> Try Word Games
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Image Modal -->
+<div class="modal fade" id="imageModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Step <span id="modalStepNumber"></span></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center">
+                <img id="modalImage" src="" class="img-fluid rounded" alt="">
+                <p id="modalPrompt" class="text-muted mt-3"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <a href="#" class="btn btn-primary" id="downloadBtn" download="scenario-step.png">
+                    <i class="bi bi-download"></i> Download
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .breadcrumb {
+        background: transparent;
+        padding: 0;
+    }
+    
+    .card {
+        border-radius: 15px;
+        overflow: hidden;
+        transition: transform 0.3s ease;
+    }
+    
+    .card:hover {
+        transform: translateY(-5px);
+    }
+    
+    .progress-bar-animated {
+        animation: progress-animation 2s ease-in-out infinite;
+    }
+    
+    @keyframes progress-animation {
+        0% { background-position: 0 0; }
+        100% { background-position: 40px 0; }
+    }
+    
+    .image-card {
+        transition: all 0.3s ease;
+    }
+    
+    .image-card:hover {
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+    
+    .generated-image {
+        transition: transform 0.3s ease;
+    }
+    
+    .generated-image:hover {
+        transform: scale(1.05);
+    }
+    
+    .generate-btn {
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .generate-btn::after {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: linear-gradient(45deg, transparent, rgba(255,255,255,0.3), transparent);
+        transform: rotate(45deg);
+        animation: shine 3s infinite;
+    }
+    
+    @keyframes shine {
+        0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+        100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+    }
+</style>
+
+<script>
+    // Image Modal Handling
+    const imageModal = document.getElementById('imageModal');
+    if (imageModal) {
+        imageModal.addEventListener('show.bs.modal', function(event) {
+            const button = event.relatedTarget;
+            const imageData = button.getAttribute('data-image');
+            const stepNumber = button.getAttribute('data-step');
+            
+            document.getElementById('modalStepNumber').textContent = stepNumber;
+            document.getElementById('modalImage').src = 'data:image/png;base64,' + imageData;
+            
+            // Set download link
+            const downloadBtn = document.getElementById('downloadBtn');
+            downloadBtn.href = 'data:image/png;base64,' + imageData;
+            downloadBtn.download = `scenario-step-${stepNumber}.png`;
+        });
+    }
+    
+    // Generate button loading state
+    document.querySelectorAll('.generate-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const originalText = this.innerHTML;
+            this.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Generating...';
+            this.disabled = true;
+            
+            // Re-enable after 10 seconds just in case
+            setTimeout(() => {
+                this.innerHTML = originalText;
+                this.disabled = false;
+            }, 10000);
+        });
+    });
+</script>
+{% endblock %}

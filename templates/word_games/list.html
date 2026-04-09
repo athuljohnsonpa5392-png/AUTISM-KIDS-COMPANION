@@ -1,0 +1,429 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Header Section -->
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <div>
+            <h1 class="h2 mb-2">Word Games</h1>
+            <p class="text-muted mb-0">Test your vocabulary with fun and challenging word games</p>
+        </div>
+        <div class="d-flex gap-2">
+            <button type="button" class="btn btn-outline-success" data-bs-toggle="modal" data-bs-target="#howToPlayModal">
+                <i class="fas fa-question-circle me-2"></i>How to Play
+            </button>
+        </div>
+    </div>
+
+    <!-- Stats Overview -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card border-0 bg-primary bg-opacity-10">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-uppercase text-muted small">Total Games</h6>
+                            <h3 class="mb-0 js-counter" data-counter-target="{{ games|length }}">{{ games|length }}</h3>
+                        </div>
+                        <i class="fas fa-gamepad text-primary fs-4"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card border-0">
+                <div class="card-body py-3">
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-lightbulb text-warning fs-4 me-3"></i>
+                        <div>
+                            <p class="mb-0 small">
+                                <strong>Tip:</strong> Complete games to improve your vocabulary and thinking skills!
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter & Search (simplified) -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="input-group">
+                <span class="input-group-text bg-transparent border-end-0">
+                    <i class="fas fa-search text-muted"></i>
+                </span>
+                <input type="text" class="form-control border-start-0" id="gameSearch" placeholder="Search games by word or category...">
+            </div>
+        </div>
+    </div>
+
+    <!-- Games Grid -->
+    <div class="row" id="gamesContainer">
+        {% for game in games %}
+        <div class="col-xxl-3 col-lg-4 col-md-6 mb-4 game-card">
+            <div class="card h-100 game-hover border-0 shadow-sm interactive-card reveal-up">
+                <!-- Badges -->
+                <div class="position-absolute top-0 end-0 mt-3 me-3">
+                    <!-- You can add difficulty badges here if you have difficulty field -->
+                    <!--
+                    {% if game.difficulty %}
+                    <span class="badge 
+                        {% if game.difficulty == 'easy' %}bg-success
+                        {% elif game.difficulty == 'medium' %}bg-warning text-dark
+                        {% else %}bg-danger
+                        {% endif %}">
+                        {{ game.difficulty|title }}
+                    </span>
+                    {% endif %}
+                    -->
+                </div>
+
+                <!-- Game Image -->
+                <div class="card-img-container position-relative overflow-hidden" style="height: 180px;">
+                    {% if game.image %}
+                    <img src="{{ game.image.url }}" class="card-img-top h-100 w-100 object-fit-cover" alt="{{ game.correct_word }}">
+                    {% else %}
+                    <div class="h-100 w-100 bg-gradient-primary d-flex align-items-center justify-content-center">
+                        <div class="text-center">
+                            <i class="fas fa-font fa-4x text-white opacity-50 mb-2"></i>
+                            <h5 class="text-white">{{ game.correct_word|title }}</h5>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Hover Overlay -->
+                    <div class="card-img-overlay d-flex align-items-center justify-content-center bg-dark bg-opacity-50 opacity-0 hover-opacity-100 transition-all">
+                        <div class="text-center">
+                            <div class="hint-box bg-white bg-opacity-20 rounded-pill px-3 py-1 d-inline-block">
+                                <small class="text-white">
+                                    <i class="fas fa-play-circle me-1"></i>Play Now
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-body d-flex flex-column">
+                    <div class="mb-3">
+                        <!-- Category Badge -->
+                        <div class="mb-2">
+                            <span class="badge bg-light text-dark border">
+                                <i class="fas fa-tag me-1"></i>{{ game.category|title }}
+                            </span>
+                        </div>
+                        
+                        <!-- Word -->
+                        <h5 class="card-title mb-2">
+                            {{ game.correct_word|title }}
+                        </h5>
+                        
+                        <!-- Game Info -->
+                        <div class="text-muted small mb-3">
+                            <div>
+                                <i class="fas fa-info-circle me-1"></i>
+                                Guess the word from scrambled letters or hints
+                            </div>
+                        </div>
+                        
+                        <!-- Progress (if you have user progress data, you can implement it differently) -->
+                        <!--
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between small mb-1">
+                                <span>Your Score</span>
+                                <span>0%</span>
+                            </div>
+                            <div class="progress" style="height: 4px;">
+                                <div class="progress-bar" role="progressbar" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        -->
+                    </div>
+
+                    <!-- Metadata -->
+                    <div class="mt-auto">
+                        <div class="d-flex justify-content-between align-items-center text-muted small mb-3">
+                            <div>
+                                <i class="fas fa-clock me-1"></i>
+                                2 min
+                            </div>
+                            <div>
+                                <i class="fas fa-star me-1"></i>
+                                100 pts
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="d-grid gap-2">
+                            <a href="{% url 'word_games:play' game.id %}" 
+                               class="btn btn-primary btn-hover-lift">
+                                <i class="fas fa-play me-2"></i>
+                                Play Game
+                            </a>
+                            <button class="btn btn-outline-secondary btn-sm" 
+                                    onclick="showGameInfo('{{ game.id }}', '{{ game.correct_word|escapejs }}', '{{ game.category|escapejs }}')">
+                                <i class="fas fa-info-circle me-1"></i>Game Info
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Footer -->
+                <div class="card-footer bg-transparent border-top-0 pt-0">
+                    <div class="text-center">
+                        <small class="text-muted">
+                            <i class="fas fa-puzzle-piece me-1"></i>
+                            Word Puzzle Game
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="card border-dashed">
+                <div class="card-body text-center py-5">
+                    <i class="fas fa-puzzle-piece fa-3x text-muted mb-3"></i>
+                    <h4 class="text-muted">No games available</h4>
+                    <p class="text-muted mb-4">Check back later for new word games.</p>
+                    <button class="btn btn-outline-primary" onclick="location.reload()">
+                        <i class="fas fa-sync-alt me-2"></i>Refresh
+                    </button>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination (if needed) -->
+    {% if is_paginated %}
+    <nav aria-label="Games navigation">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.previous_page_number }}">
+                    <i class="fas fa-chevron-left me-1"></i>Previous
+                </a>
+            </li>
+            {% endif %}
+            
+            {% for num in page_obj.paginator.page_range %}
+            {% if num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+            <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+                <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+            </li>
+            {% endif %}
+            {% endfor %}
+            
+            {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.next_page_number }}">
+                    Next<i class="fas fa-chevron-right ms-1"></i>
+                </a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+</div>
+
+<!-- How to Play Modal -->
+<div class="modal fade" id="howToPlayModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">How to Play Word Games</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <h6 class="d-flex align-items-center">
+                        <span class="badge bg-primary me-2">1</span> Select a Game
+                    </h6>
+                    <p class="small text-muted">Choose a word game from the collection.</p>
+                </div>
+                <div class="mb-3">
+                    <h6 class="d-flex align-items-center">
+                        <span class="badge bg-primary me-2">2</span> Solve the Puzzle
+                    </h6>
+                    <p class="small text-muted">Use the hints and scrambled letters to find the correct word.</p>
+                </div>
+                <div class="mb-3">
+                    <h6 class="d-flex align-items-center">
+                        <span class="badge bg-primary me-2">3</span> Submit Answer
+                    </h6>
+                    <p class="small text-muted">Enter your answer and check if it's correct.</p>
+                </div>
+                <div class="mb-3">
+                    <h6 class="d-flex align-items-center">
+                        <span class="badge bg-primary me-2">4</span> Track Progress
+                    </h6>
+                    <p class="small text-muted">Complete more games to improve your vocabulary skills.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Game Info Modal -->
+<div class="modal fade" id="gameInfoModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Game Information</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="gameInfoContent">
+                    <!-- Content loaded dynamically -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" id="playGameButton">Play Now</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.game-hover {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border: 1px solid #e9ecef;
+}
+.game-hover:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1) !important;
+}
+.card-img-container {
+    position: relative;
+}
+.hover-opacity-100 {
+    transition: opacity 0.3s ease;
+}
+.card-img-container:hover .hover-opacity-100 {
+    opacity: 1 !important;
+}
+.bg-gradient-primary {
+    background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%);
+}
+.btn-hover-lift {
+    transition: all 0.3s ease;
+}
+.btn-hover-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(13, 110, 253, 0.2);
+}
+.border-dashed {
+    border: 2px dashed #dee2e6 !important;
+}
+.object-fit-cover {
+    object-fit: cover;
+}
+.transition-all {
+    transition: all 0.3s ease;
+}
+.hint-box {
+    backdrop-filter: blur(10px);
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Search functionality
+document.getElementById('gameSearch').addEventListener('input', function(e) {
+    const searchTerm = e.target.value.toLowerCase();
+    const cards = document.querySelectorAll('.game-card');
+    
+    cards.forEach(card => {
+        // Get the word from the card
+        const wordElement = card.querySelector('.card-title');
+        const word = wordElement ? wordElement.textContent.toLowerCase() : '';
+        
+        // Get the category from the badge
+        const categoryElement = card.querySelector('.badge.bg-light');
+        const category = categoryElement ? categoryElement.textContent.toLowerCase() : '';
+        
+        // Check if either matches the search term
+        if (word.includes(searchTerm) || category.includes(searchTerm) || searchTerm === '') {
+            card.style.display = 'block';
+        } else {
+            card.style.display = 'none';
+        }
+    });
+});
+
+// Game info function
+function showGameInfo(gameId, word, category) {
+    const gameInfoContent = document.getElementById('gameInfoContent');
+    
+    // Create game info content
+    gameInfoContent.innerHTML = `
+        <div class="text-center mb-4">
+            <div class="bg-primary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center p-4 mb-3">
+                <i class="fas fa-font fa-2x text-primary"></i>
+            </div>
+            <h4 class="mb-2">${word}</h4>
+            <span class="badge bg-primary mb-3">${category}</span>
+            <p class="text-muted">Word Puzzle Game</p>
+        </div>
+        
+        <div class="mb-4">
+            <h6>How to Play:</h6>
+            <ul class="small text-muted">
+                <li>Unscramble the letters to form the correct word</li>
+                <li>Use hints if you get stuck</li>
+                <li>Submit your answer within the time limit</li>
+                <li>Earn points for correct answers</li>
+            </ul>
+        </div>
+        
+        <div class="alert alert-info">
+            <i class="fas fa-lightbulb me-2"></i>
+            <strong>Tip:</strong> Look at the category for clues about the word!
+        </div>
+    `;
+    
+    // Set up the play button
+    const playButton = document.getElementById('playGameButton');
+    playButton.onclick = function() {
+        window.location.href = `/word_games/play/${gameId}/`;
+    };
+    
+    // Show modal
+    const infoModal = new bootstrap.Modal(document.getElementById('gameInfoModal'));
+    infoModal.show();
+}
+
+// Initialize tooltips if any
+document.addEventListener('DOMContentLoaded', function() {
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+    
+    // Make entire card clickable to play game
+    const cards = document.querySelectorAll('.game-hover');
+    cards.forEach(card => {
+        card.addEventListener('click', function(e) {
+            // Don't trigger if clicking on buttons or links
+            if (e.target.tagName === 'BUTTON' || 
+                e.target.tagName === 'A' || 
+                e.target.closest('button') || 
+                e.target.closest('a')) {
+                return;
+            }
+            
+            const playLink = this.querySelector('a[href*="play"]');
+            if (playLink) {
+                playLink.click();
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

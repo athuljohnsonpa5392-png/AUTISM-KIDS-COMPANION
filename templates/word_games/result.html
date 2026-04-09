@@ -1,0 +1,551 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Animated Background -->
+    <div class="position-fixed top-0 start-0 w-100 h-100 z-n1">
+        {% if session.is_correct %}
+        <div class="confetti-container"></div>
+        {% endif %}
+    </div>
+    
+    <!-- Result Container -->
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-xl-6">
+            <!-- Result Card -->
+            <div class="card border-0 shadow-lg result-card">
+                <!-- Result Header -->
+                <div class="card-header bg-transparent border-0 text-center pt-5 pb-4">
+                    <div class="result-icon mb-4">
+                        {% if session.is_correct %}
+                        <div class="icon-container bg-success bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center p-4">
+                            <i class="fas fa-trophy fa-4x text-success"></i>
+                        </div>
+                        {% else %}
+                        <div class="icon-container bg-warning bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center p-4">
+                            <i class="fas fa-redo fa-4x text-warning"></i>
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <h1 class="display-4 fw-bold mb-2">
+                        {% if session.is_correct %}
+                        Congratulations! 🎉
+                        {% else %}
+                        Nice Try! 💪
+                        {% endif %}
+                    </h1>
+                    
+                    <div class="result-badge mb-4">
+                        {% if session.is_correct %}
+                        <span class="badge bg-success fs-6 px-4 py-2">
+                            <i class="fas fa-check-circle me-2"></i>Correct Answer
+                        </span>
+                        {% else %}
+                        <span class="badge bg-warning fs-6 px-4 py-2">
+                            <i class="fas fa-times-circle me-2"></i>Try Again
+                        </span>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="card-body px-4 px-md-5 pb-5">
+                    <!-- Score Display -->
+                    <div class="score-display mb-5">
+                        <div class="text-center mb-4">
+                            <h3 class="text-muted mb-2">Your Score</h3>
+                            <div class="score-circle mx-auto">
+                                <div class="score-value">
+                                    <span class="display-2 fw-bold">{{ session.score }}</span>
+                                    <small class="text-muted d-block">points</small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Score Breakdown -->
+                        <div class="row text-center">
+                            <div class="col-4">
+                                <div class="stat-box">
+                                    <div class="stat-value {% if session.is_correct %}text-success{% else %}text-warning{% endif %}">
+                                        {% if session.is_correct %}+{{ session.score }}{% else %}+0{% endif %}
+                                    </div>
+                                    <div class="stat-label small text-muted">Earned</div>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="stat-box">
+                                    <div class="stat-value text-primary">
+                                        {% if session.is_correct %}100{% else %}0{% endif %}%
+                                    </div>
+                                    <div class="stat-label small text-muted">Accuracy</div>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="stat-box">
+                                    <div class="stat-value text-info">
+                                        1
+                                    </div>
+                                    <div class="stat-label small text-muted">Attempt</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Answer Summary -->
+                    <div class="answer-comparison mb-5">
+                        <div class="row">
+                            <div class="col-md-6 mb-3 mb-md-0">
+                                <div class="card h-100 border-0 shadow-sm">
+                                    <div class="card-header bg-light text-center py-3">
+                                        <h5 class="mb-0">
+                                            <i class="fas fa-tag text-info me-2"></i>
+                                            Game Category
+                                        </h5>
+                                    </div>
+                                    <div class="card-body text-center py-4">
+                                        <span class="display-6 fw-bold text-info">{{ game.category|title }}</span>
+                                        <p class="text-muted mt-3 mb-0">Keep practicing and try another round to improve your score.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="card h-100 border-0 shadow-sm">
+                                    <div class="card-header bg-light text-center py-3">
+                                        <h5 class="mb-0">
+                                            <i class="fas fa-user text-primary me-2"></i>
+                                            Your Selection
+                                        </h5>
+                                    </div>
+                                    <div class="card-body text-center py-4">
+                                        {% if session.selected_word %}
+                                        <div class="selected-word-display">
+                                            <span class="display-5 fw-bold {% if session.is_correct %}text-success{% else %}text-warning{% endif %}">
+                                                {{ session.selected_word|title }}
+                                            </span>
+                                        </div>
+                                        <div class="mt-3">
+                                            <span class="badge {% if session.is_correct %}bg-success{% else %}bg-warning{% endif %}">
+                                                {% if session.is_correct %}
+                                                <i class="fas fa-check me-1"></i>Match
+                                                {% else %}
+                                                <i class="fas fa-times me-1"></i>Different
+                                                {% endif %}
+                                            </span>
+                                        </div>
+                                        {% else %}
+                                        <div class="selected-word-display">
+                                            <span class="text-muted">
+                                                <i class="fas fa-question-circle fa-2x"></i>
+                                            </span>
+                                            <p class="mt-2 mb-0 text-muted">No selection made</p>
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Feedback Message -->
+                    <div class="feedback-message mb-5">
+                        <div class="alert {% if session.is_correct %}alert-success{% else %}alert-warning{% endif %} border-0">
+                            <div class="d-flex align-items-center">
+                                <div class="flex-shrink-0">
+                                    <i class="fas fa-{% if session.is_correct %}trophy{% else %}lightbulb{% endif %} fa-2x me-3"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <h5 class="alert-heading mb-2">
+                                        {% if session.is_correct %}
+                                        Excellent Work!
+                                        {% else %}
+                                        Learning Opportunity
+                                        {% endif %}
+                                    </h5>
+                                    <p class="mb-0">
+                                        {% if session.is_correct %}
+                                        You submitted the correct answer! 
+                                        Keep up the great work and continue building your vocabulary.
+                                        {% else %}
+                                        That answer was not correct this time. 
+                                        Every attempt helps build recognition and confidence for the next round.
+                                        {% endif %}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Game Image (if available) -->
+                    {% if game.image %}
+                    <div class="game-image-preview mb-5">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-header bg-light text-center py-3">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-image text-info me-2"></i>
+                                    Visual Reference
+                                </h5>
+                            </div>
+                            <div class="card-body p-0">
+                                <img src="{{ game.image.url }}" 
+                                     class="img-fluid w-100 rounded-bottom" 
+                                     alt="Word game image"
+                                     style="max-height: 200px; object-fit: cover;">
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Action Buttons -->
+                    <div class="action-buttons">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <a href="{% url 'word_games:play' game.id %}" 
+                                   class="btn btn-primary btn-hover-lift w-100 py-3">
+                                    <i class="fas fa-redo me-2"></i>
+                                    <span class="fw-semibold">Play Again</span>
+                                    <small class="d-block mt-1 opacity-75">Try to beat your score</small>
+                                </a>
+                            </div>
+                            <div class="col-md-6">
+                                <a href="{% url 'word_games:list' %}" 
+                                   class="btn btn-outline-primary btn-hover-lift w-100 py-3">
+                                    <i class="fas fa-gamepad me-2"></i>
+                                    <span class="fw-semibold">More Games</span>
+                                    <small class="d-block mt-1 opacity-75">Explore other challenges</small>
+                                </a>
+                            </div>
+                        </div>
+                        
+                        <div class="row g-3 mt-3">
+                            <div class="col-12">
+                                <button type="button" 
+                                        class="btn btn-outline-secondary w-100 py-3"
+                                        onclick="shareResult()">
+                                    <i class="fas fa-share-alt me-2"></i>
+                                    <span class="fw-semibold">Share Result</span>
+                                    <small class="d-block mt-1 opacity-75">Share your score with friends</small>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Quick Stats -->
+                    <div class="quick-stats mt-5 pt-4 border-top">
+                        <div class="row text-center">
+                            <div class="col-4">
+                                <div class="quick-stat">
+                                    <div class="quick-stat-value">
+                                        {{ total_games|default:"0" }}
+                                    </div>
+                                    <div class="quick-stat-label small text-muted">Total Games</div>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="quick-stat">
+                                    <div class="quick-stat-value">
+                                        {{ games_completed|default:"0" }}
+                                    </div>
+                                    <div class="quick-stat-label small text-muted">Completed</div>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="quick-stat">
+                                    <div class="quick-stat-value">
+                                        {{ total_score|default:"0" }}
+                                    </div>
+                                    <div class="quick-stat-label small text-muted">Total Score</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Footer -->
+                <div class="card-footer bg-transparent border-0 text-center py-3">
+                    <p class="text-muted small mb-0">
+                        <i class="fas fa-clock me-1"></i>
+                        Result generated on {{ now|date:"F j, Y g:i A" }}
+                    </p>
+                </div>
+            </div>
+            
+            <!-- Next Game Suggestion -->
+            <div class="next-game-suggestion mt-4">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body text-center py-4">
+                        <h5 class="mb-3">
+                            <i class="fas fa-arrow-right text-primary me-2"></i>
+                            Ready for another challenge?
+                        </h5>
+                        <p class="text-muted mb-4">
+                            Try a different word game to continue improving your vocabulary skills.
+                        </p>
+                        <a href="{% url 'word_games:list' %}" class="btn btn-outline-primary">
+                            <i class="fas fa-random me-2"></i>
+                            Explore Random Game
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Share Modal -->
+<div class="modal fade" id="shareModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Share Your Result</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center">
+                <div class="share-preview mb-4 p-4 bg-light rounded">
+                    <h5>Word Game Result</h5>
+                    <div class="my-3">
+                        {% if session.is_correct %}
+                        <span class="badge bg-success fs-6 mb-2">✅ Correct!</span>
+                        {% else %}
+                        <span class="badge bg-warning fs-6 mb-2">🔄 Try Again!</span>
+                        {% endif %}
+                        <p class="mb-1">Score: <strong>{{ session.score }}</strong> points</p>
+                        <p class="mb-0">Word: <strong>{{ game.correct_word|title }}</strong></p>
+                    </div>
+                </div>
+                
+                <div class="share-buttons">
+                    <button type="button" class="btn btn-outline-primary w-100 mb-2">
+                        <i class="fab fa-twitter me-2"></i>Share on Twitter
+                    </button>
+                    <button type="button" class="btn btn-outline-primary w-100 mb-2">
+                        <i class="fab fa-facebook me-2"></i>Share on Facebook
+                    </button>
+                    <button type="button" class="btn btn-outline-primary w-100" onclick="copyResult()">
+                        <i class="fas fa-copy me-2"></i>Copy Result
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.result-card {
+    animation: slideUp 0.6s ease-out;
+    border-radius: 1.5rem;
+    overflow: hidden;
+}
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+.icon-container {
+    animation: bounceIn 1s ease;
+}
+@keyframes bounceIn {
+    0% {
+        transform: scale(0.3);
+        opacity: 0;
+    }
+    50% {
+        transform: scale(1.05);
+    }
+    70% {
+        transform: scale(0.9);
+    }
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+.score-circle {
+    width: 200px;
+    height: 200px;
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 8px solid;
+    {% if session.is_correct %}
+    border-color: #198754;
+    {% else %}
+    border-color: #ffc107;
+    {% endif %}
+    animation: pulse 2s infinite;
+}
+@keyframes pulse {
+    0% {
+        box-shadow: 0 0 0 0 rgba(25, 135, 84, 0.4);
+    }
+    70% {
+        box-shadow: 0 0 0 20px rgba(25, 135, 84, 0);
+    }
+    100% {
+        box-shadow: 0 0 0 0 rgba(25, 135, 84, 0);
+    }
+}
+.stat-box {
+    padding: 1rem;
+    border-radius: 0.75rem;
+    background: #f8f9fa;
+}
+.stat-value {
+    font-size: 1.75rem;
+    font-weight: bold;
+}
+.quick-stat {
+    padding: 0.5rem;
+}
+.quick-stat-value {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #0d6efd;
+}
+.btn-hover-lift {
+    transition: all 0.3s ease;
+}
+.btn-hover-lift:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+}
+.correct-word-display, .selected-word-display {
+    min-height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+/* Confetti animation for correct answers */
+.confetti-container {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    pointer-events: none;
+}
+.confetti {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    background: #f00;
+    opacity: 0.8;
+    animation: confetti-fall linear forwards;
+}
+@keyframes confetti-fall {
+    to {
+        transform: translateY(100vh) rotate(360deg);
+    }
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Add confetti for correct answers
+    {% if session.is_correct %}
+    createConfetti();
+    {% endif %}
+    
+    // Add celebration effect
+    setTimeout(() => {
+        const scoreCircle = document.querySelector('.score-circle');
+        if (scoreCircle) {
+            scoreCircle.classList.add('animate__animated', 'animate__pulse');
+        }
+    }, 500);
+    
+    // Add result animation
+    const resultIcon = document.querySelector('.result-icon');
+    if (resultIcon) {
+        setTimeout(() => {
+            resultIcon.classList.add('animate__animated', 'animate__tada');
+        }, 1000);
+    }
+});
+
+function createConfetti() {
+    const colors = ['#0d6efd', '#198754', '#ffc107', '#dc3545', '#6f42c1', '#20c997'];
+    const container = document.querySelector('.confetti-container');
+    
+    for (let i = 0; i < 150; i++) {
+        const confetti = document.createElement('div');
+        confetti.className = 'confetti';
+        confetti.style.left = Math.random() * 100 + 'vw';
+        confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        confetti.style.width = Math.random() * 10 + 5 + 'px';
+        confetti.style.height = Math.random() * 10 + 5 + 'px';
+        confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+        confetti.style.animationDuration = Math.random() * 3 + 2 + 's';
+        confetti.style.animationDelay = Math.random() * 2 + 's';
+        confetti.style.opacity = Math.random() * 0.5 + 0.5;
+        
+        container.appendChild(confetti);
+        
+        // Remove confetti after animation
+        setTimeout(() => {
+            confetti.remove();
+        }, 5000);
+    }
+}
+
+function shareResult() {
+    const shareModal = new bootstrap.Modal(document.getElementById('shareModal'));
+    shareModal.show();
+}
+
+function copyResult() {
+    const resultText = `Word Game Result: ${% if session.is_correct %}✅ Correct!{% else %}🔄 Try Again!{% endif %}
+Score: {{ session.score }} points
+Category: {{ game.category|title }}
+`;
+    
+    navigator.clipboard.writeText(resultText)
+        .then(() => {
+            alert('Result copied to clipboard!');
+        })
+        .catch(err => {
+            console.error('Failed to copy: ', err);
+            // Fallback for older browsers
+            const textArea = document.createElement('textarea');
+            textArea.value = resultText;
+            document.body.appendChild(textArea);
+            textArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textArea);
+            alert('Result copied to clipboard!');
+        });
+    
+    const shareModal = bootstrap.Modal.getInstance(document.getElementById('shareModal'));
+    shareModal.hide();
+}
+
+// Add keyboard shortcuts
+document.addEventListener('keydown', function(e) {
+    // 'P' key to play again
+    if (e.key === 'p' || e.key === 'P') {
+        window.location.href = "{% url 'word_games:play' game.id %}";
+    }
+    
+    // 'M' key for more games
+    if (e.key === 'm' || e.key === 'M') {
+        window.location.href = "{% url 'word_games:list' %}";
+    }
+    
+    // 'S' key to share
+    if (e.key === 's' || e.key === 'S') {
+        shareResult();
+    }
+});
+</script>
+{% endblock %}

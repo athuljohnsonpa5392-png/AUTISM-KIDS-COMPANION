@@ -1,0 +1,318 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6 col-xl-5">
+        <div class="card shadow-lg border-0 rounded-xl overflow-hidden">
+            <!-- Decorative header -->
+            <div class="card-header bg-transparent border-0 p-0 position-relative">
+                <div class="gradient-bg position-absolute w-100 h-100"></div>
+                <div class="position-relative z-1 text-center py-4">
+                    <div class="avatar-circle mx-auto mb-3">
+                        <i class="bi bi-person-plus fs-2 text-white"></i>
+                    </div>
+                    <h3 class="fw-bold text-white mb-1">Create Account</h3>
+                    <p class="text-white-50 mb-0">Join our creative community</p>
+                </div>
+            </div>
+
+            <div class="card-body p-4 p-md-5">
+                <form method="post" enctype="multipart/form-data" class="needs-validation" novalidate>
+                    {% csrf_token %}
+                    
+                    {% for field in form %}
+                    <div class="mb-4">
+                        <div class="form-floating">
+                            {{ field }}
+                            <label for="{{ field.id_for_label }}" class="text-muted">
+                                {{ field.label }}
+                                {% if field.field.required %}<span class="text-danger">*</span>{% endif %}
+                            </label>
+                        </div>
+                        
+                        {% if field.help_text %}
+                        <div class="form-text small mt-2 d-flex align-items-center">
+                            <i class="bi bi-info-circle me-2"></i>
+                            {{ field.help_text }}
+                        </div>
+                        {% endif %}
+                        
+                        {% for error in field.errors %}
+                        <div class="invalid-feedback d-flex align-items-center mt-2">
+                            <i class="bi bi-exclamation-circle me-2"></i>
+                            {{ error }}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endfor %}
+
+                    <!-- Terms agreement -->
+                    <div class="form-check mb-4">
+                        <input class="form-check-input" type="checkbox" id="termsCheck" required>
+                        <label class="form-check-label small text-muted" for="termsCheck">
+                            I agree to the <a href="#" class="text-decoration-none">Terms of Service</a> and <a href="#" class="text-decoration-none">Privacy Policy</a>
+                        </label>
+                    </div>
+
+                    <button class="btn btn-primary w-100 py-3 fw-semibold mt-2 rounded-xl d-flex align-items-center justify-content-center">
+                        <i class="bi bi-person-plus me-2"></i>
+                        Create Account
+                    </button>
+                </form>
+
+                <!-- Divider -->
+                <div class="position-relative text-center my-4">
+                    <hr class="text-muted">
+                    <span class="position-absolute top-50 start-50 translate-middle bg-white px-3 text-muted small">
+                        OR
+                    </span>
+                </div>
+
+                <!-- Social login (optional) -->
+                <div class="mb-4">
+                    <button class="btn btn-outline-secondary w-100 py-2 rounded-xl mb-2 d-flex align-items-center justify-content-center">
+                        <i class="bi bi-google me-3"></i>
+                        Continue with Google
+                    </button>
+                </div>
+
+                <div class="text-center pt-3">
+                    <p class="text-muted mb-0">
+                        Already have an account?
+                        <a href="{% url 'users:login' %}" class="text-decoration-none fw-semibold text-primary">
+                            Sign In <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    :root {
+        --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        --card-gradient: linear-gradient(135deg, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0.92) 100%);
+    }
+    
+    .card {
+        backdrop-filter: blur(15px) saturate(180%);
+        -webkit-backdrop-filter: blur(15px) saturate(180%);
+        background: var(--card-gradient);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+    
+    .gradient-bg {
+        background: var(--primary-gradient);
+        opacity: 0.9;
+    }
+    
+    .rounded-xl {
+        border-radius: 1.25rem !important;
+    }
+    
+    .avatar-circle {
+        width: 70px;
+        height: 70px;
+        background: rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(10px);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 3px solid rgba(255, 255, 255, 0.3);
+    }
+    
+    .form-floating > .form-control,
+    .form-floating > .form-control-plaintext,
+    .form-floating > .form-select {
+        height: calc(3.5rem + 2px);
+        min-height: calc(3.5rem + 2px);
+        padding: 1rem 0.75rem;
+        border-radius: 12px;
+        border: 1.5px solid #e2e8f0;
+        background: rgba(255, 255, 255, 0.8);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    .form-floating > label {
+        padding: 1rem 0.75rem;
+        color: #64748b;
+    }
+    
+    .form-floating > .form-control:focus,
+    .form-floating > .form-control:not(:placeholder-shown) {
+        padding-top: 1.625rem;
+        padding-bottom: 0.625rem;
+        border-color: #667eea;
+        box-shadow: 0 4px 20px rgba(102, 126, 234, 0.15);
+        transform: translateY(-2px);
+        background: rgba(255, 255, 255, 0.95);
+    }
+    
+    .form-control:focus {
+        border-color: #667eea;
+        outline: 0;
+    }
+    
+    .btn-primary {
+        background: var(--primary-gradient);
+        border: none;
+        border-radius: 12px;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .btn-primary:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+    }
+    
+    .btn-primary:active {
+        transform: translateY(-1px);
+    }
+    
+    .btn-primary::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+        transition: 0.5s;
+    }
+    
+    .btn-primary:hover::after {
+        left: 100%;
+    }
+    
+    .btn-outline-secondary {
+        border: 1.5px solid #e2e8f0;
+        border-radius: 12px;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-outline-secondary:hover {
+        border-color: #667eea;
+        background: rgba(102, 126, 234, 0.05);
+        transform: translateY(-2px);
+    }
+    
+    /* File input styling */
+    input[type="file"] {
+        padding: 0.75rem;
+        border-radius: 12px;
+        border: 2px dashed #e2e8f0;
+        background: rgba(255, 255, 255, 0.8);
+        transition: all 0.3s ease;
+    }
+    
+    input[type="file"]:hover {
+        border-color: #667eea;
+        background: rgba(102, 126, 234, 0.05);
+    }
+    
+    /* Form validation states */
+    .form-control.is-valid,
+    .was-validated .form-control:valid {
+        border-color: #10b981;
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3e%3cpath fill='%2310b981' d='M2.3 6.73L.6 4.53c-.4-1.04.46-1.4 1.1-.8l1.1 1.4 3.4-3.8c.6-.63 1.6-.27 1.2.7l-4 4.6c-.43.5-.8.4-1.1.1z'/%3e%3c/svg%3e");
+    }
+    
+    .form-control.is-invalid,
+    .was-validated .form-control:invalid {
+        border-color: #ef4444;
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' width='12' height='12' fill='none' stroke='%23ef4444'%3e%3ccircle cx='6' cy='6' r='4.5'/%3e%3cpath stroke-linejoin='round' d='M5.8 3.6h.4L6 6.5z'/%3e%3ccircle cx='6' cy='8.2' r='.6' fill='%23ef4444' stroke='none'/%3e%3c/svg%3e");
+    }
+    
+    /* Animation for form elements */
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .card {
+        animation: slideUp 0.6s ease-out;
+    }
+    
+    .mb-4 {
+        animation: slideUp 0.6s ease-out forwards;
+        opacity: 0;
+    }
+    
+    .mb-4:nth-child(1) { animation-delay: 0.1s; }
+    .mb-4:nth-child(2) { animation-delay: 0.2s; }
+    .mb-4:nth-child(3) { animation-delay: 0.3s; }
+    .mb-4:nth-child(4) { animation-delay: 0.4s; }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Form validation
+        const forms = document.querySelectorAll('.needs-validation');
+        Array.from(forms).forEach(form => {
+            form.addEventListener('submit', event => {
+                if (!form.checkValidity()) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+                form.classList.add('was-validated');
+            }, false);
+        });
+        
+        // Add Bootstrap classes to form inputs
+        const inputs = document.querySelectorAll('input[type="text"], input[type="email"], input[type="password"], select, textarea');
+        inputs.forEach(input => {
+            input.classList.add('form-control');
+            // Add floating label functionality
+            const parent = input.closest('.form-floating');
+            if (parent) {
+                input.addEventListener('focus', () => parent.classList.add('focused'));
+                input.addEventListener('blur', () => {
+                    if (!input.value) parent.classList.remove('focused');
+                });
+            }
+        });
+        
+        // Style file inputs
+        const fileInputs = document.querySelectorAll('input[type="file"]');
+        fileInputs.forEach(input => {
+            input.classList.add('form-control');
+            input.addEventListener('change', function() {
+                const fileName = this.files[0]?.name || 'No file chosen';
+                const label = this.nextElementSibling;
+                if (label && label.classList.contains('form-label')) {
+                    label.textContent = fileName;
+                }
+            });
+        });
+        
+        // Password strength indicator (optional enhancement)
+        const passwordInput = document.querySelector('input[type="password"]');
+        if (passwordInput) {
+            passwordInput.addEventListener('input', function() {
+                const strength = calculatePasswordStrength(this.value);
+                // You can add visual feedback here
+            });
+        }
+        
+        function calculatePasswordStrength(password) {
+            let strength = 0;
+            if (password.length >= 8) strength++;
+            if (/[A-Z]/.test(password)) strength++;
+            if (/[0-9]/.test(password)) strength++;
+            if (/[^A-Za-z0-9]/.test(password)) strength++;
+            return strength;
+        }
+    });
+</script>
+{% endblock %}

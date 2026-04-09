@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+{% block title %}Medical Record{% endblock %}
+
+{% block content %}
+<style>
+    .observation-summary {
+        white-space: normal;
+        word-break: break-word;
+    }
+
+    .observation-details {
+        background: rgba(36, 42, 58, 0.03);
+    }
+
+    .observation-detail-grid {
+        display: grid;
+        gap: 1rem;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    }
+
+    .observation-detail-grid strong {
+        display: block;
+        margin-bottom: 0.25rem;
+        color: #2c3141;
+    }
+
+    .observation-detail-text {
+        margin: 0;
+        white-space: pre-wrap;
+        word-break: break-word;
+        color: var(--ink-700);
+    }
+</style>
+<div class="row g-4 reveal-up">
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm interactive-card h-100">
+            <div class="card-header bg-transparent">
+                <h4 class="mb-0">Autism Medical Record</h4>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="save_record">
+
+                    <div class="form-check mb-3">
+                        {{ record_form.has_autism_diagnosis }}
+                        <label class="form-check-label" for="{{ record_form.has_autism_diagnosis.id_for_label }}">
+                            Diagnosed with autism
+                        </label>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Diagnosis Details</label>
+                        {{ record_form.diagnosis_details }}
+                        {{ record_form.diagnosis_details.errors }}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Sensory Triggers</label>
+                        {{ record_form.sensory_triggers }}
+                        {{ record_form.sensory_triggers.errors }}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Calming Strategies</label>
+                        {{ record_form.calming_strategies }}
+                        {{ record_form.calming_strategies.errors }}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Medications</label>
+                        {{ record_form.medications }}
+                        {{ record_form.medications.errors }}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Clinician Name</label>
+                        {{ record_form.clinician_name }}
+                        {{ record_form.clinician_name.errors }}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Notes</label>
+                        {{ record_form.notes }}
+                        {{ record_form.notes.errors }}
+                    </div>
+
+                    <button class="btn btn-primary" type="submit">
+                        Save Medical Record
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm interactive-card mb-4">
+            <div class="card-header bg-transparent">
+                <h4 class="mb-0">Add Behavior Observation</h4>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="add_observation">
+
+                    <div class="mb-3">
+                        <label class="form-label">Observed At</label>
+                        {{ observation_form.observed_at }}
+                        {{ observation_form.observed_at.errors }}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Behavior Observed</label>
+                        {{ observation_form.behavior_observed }}
+                        {{ observation_form.behavior_observed.errors }}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Likely Reason</label>
+                        {{ observation_form.likely_reason }}
+                        {{ observation_form.likely_reason.errors }}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Response Taken</label>
+                        {{ observation_form.response_taken }}
+                        {{ observation_form.response_taken.errors }}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Outcome Notes</label>
+                        {{ observation_form.outcome_notes }}
+                        {{ observation_form.outcome_notes.errors }}
+                    </div>
+
+                    <button class="btn btn-primary" type="submit">
+                        Add Observation
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm interactive-card">
+            <div class="card-header bg-transparent">
+                <h5 class="mb-0">Recent Observations</h5>
+            </div>
+            <div class="card-body p-0">
+                {% if observations %}
+                <div class="table-responsive">
+                    <table class="table mb-0 align-middle">
+                        <thead>
+                            <tr>
+                                <th>When</th>
+                                <th>Behavior</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in observations %}
+                            <tr>
+                                <td>{{ item.observed_at|date:"Y-m-d H:i" }}</td>
+                                <td class="observation-summary">{{ item.behavior_observed }}</td>
+                                <td>
+                                    <button
+                                        class="btn btn-sm btn-outline-primary"
+                                        type="button"
+                                        data-bs-toggle="collapse"
+                                        data-bs-target="#observation-{{ item.id }}"
+                                        aria-expanded="false"
+                                        aria-controls="observation-{{ item.id }}"
+                                    >
+                                        View Details
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr class="collapse observation-details" id="observation-{{ item.id }}">
+                                <td colspan="3">
+                                    <div class="p-3">
+                                        <div class="observation-detail-grid">
+                                            <div>
+                                                <strong>Behavior Observed</strong>
+                                                <p class="observation-detail-text">{{ item.behavior_observed|default:"-" }}</p>
+                                            </div>
+                                            <div>
+                                                <strong>Likely Reason</strong>
+                                                <p class="observation-detail-text">{{ item.likely_reason|default:"-" }}</p>
+                                            </div>
+                                            <div>
+                                                <strong>Response Taken</strong>
+                                                <p class="observation-detail-text">{{ item.response_taken|default:"-" }}</p>
+                                            </div>
+                                            <div>
+                                                <strong>Outcome Notes</strong>
+                                                <p class="observation-detail-text">{{ item.outcome_notes|default:"-" }}</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted p-3 mb-0">No observations yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

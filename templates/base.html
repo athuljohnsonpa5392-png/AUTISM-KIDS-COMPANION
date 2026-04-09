@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Autism Kids Companion{% endblock %}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Cormorant+Garamond:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+
+    <!-- Font Awesome (used by several templates) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" integrity="sha512-Evv84Mr4kqVGRNSgIGL/F/aIDqQb7xQ2vcrdIwxfjThSH8CSR7PBEakCr51Ck+w+/U6swU2Im1vVX0SVk9ABhg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+    <style>
+        :root {
+            --brand-500: #242a3a;
+            --brand-600: #1c2230;
+            --accent-500: #b89552;
+            --accent-600: #9f7f43;
+            --surface-0: #f8f5ef;
+            --surface-1: #f1ece2;
+            --surface-2: #ece4d6;
+            --ink-900: #1d2130;
+            --ink-700: #4a4f5f;
+            --line-soft: rgba(29, 33, 48, 0.14);
+            --glass-bg: rgba(255, 255, 255, 0.72);
+            --glass-strong: rgba(255, 255, 255, 0.9);
+            --brand-gradient: linear-gradient(130deg, #1f2433 0%, #2d3448 52%, #b89552 100%);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            padding-top: 76px;
+            font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+            color: var(--ink-900);
+            background:
+                radial-gradient(980px 520px at 10% -18%, rgba(184, 149, 82, 0.26), transparent 64%),
+                radial-gradient(860px 390px at 96% -6%, rgba(42, 48, 68, 0.2), transparent 70%),
+                radial-gradient(760px 320px at 50% 112%, rgba(184, 149, 82, 0.16), transparent 72%),
+                linear-gradient(180deg, rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0)),
+                linear-gradient(180deg, var(--surface-0) 0%, var(--surface-1) 100%);
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background:
+                conic-gradient(from 220deg at 12% 28%, rgba(184, 149, 82, 0.1), transparent 26%),
+                conic-gradient(from 40deg at 88% 8%, rgba(36, 42, 58, 0.1), transparent 24%);
+            opacity: 0.7;
+        }
+
+        .bg-glow {
+            position: fixed;
+            inset: -18% auto auto -12%;
+            width: 460px;
+            height: 460px;
+            pointer-events: none;
+            z-index: 0;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, rgba(184, 149, 82, 0.3), rgba(184, 149, 82, 0.02) 65%);
+            filter: blur(18px);
+            opacity: 0.7;
+            animation: floatGlow 14s ease-in-out infinite alternate;
+        }
+
+        .bg-glow.secondary {
+            inset: auto -12% -10% auto;
+            width: 420px;
+            height: 420px;
+            background: radial-gradient(circle at 60% 40%, rgba(36, 42, 58, 0.24), rgba(36, 42, 58, 0.03) 68%);
+            animation-delay: 1.2s;
+        }
+
+        .texture-layer {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.17;
+            background-image:
+                radial-gradient(circle at 1px 1px, rgba(53, 43, 24, 0.26) 1px, transparent 0);
+            background-size: 30px 30px;
+            mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.6), transparent 75%);
+            -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.6), transparent 75%);
+        }
+
+        @keyframes floatGlow {
+            0% { transform: translate3d(0, 0, 0) scale(1); }
+            100% { transform: translate3d(14px, -16px, 0) scale(1.05); }
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            letter-spacing: 0.01em;
+            font-weight: 600;
+        }
+
+        h1 {
+            font-size: clamp(2rem, 2.3vw + 1rem, 3rem);
+        }
+
+        h2 {
+            font-size: clamp(1.55rem, 1.6vw + 1rem, 2.4rem);
+        }
+
+        .app-shell .card {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(255, 255, 255, 0.9));
+            border: 1px solid rgba(29, 33, 48, 0.08);
+            border-radius: 1.1rem;
+            box-shadow:
+                0 18px 44px rgba(27, 30, 42, 0.1),
+                0 1px 0 rgba(255, 255, 255, 0.95) inset;
+            transition: box-shadow 0.25s ease, transform 0.25s ease;
+        }
+
+        .app-shell .card:hover {
+            box-shadow:
+                0 24px 54px rgba(27, 30, 42, 0.14),
+                0 1px 0 rgba(255, 255, 255, 0.95) inset;
+        }
+
+        .app-shell .card-header {
+            border-bottom: 1px solid rgba(16, 34, 29, 0.06);
+        }
+
+        .app-shell .btn-primary {
+            border: none;
+            background: linear-gradient(120deg, #242a3a 0%, #31384d 55%, #b89552 100%);
+            box-shadow: 0 14px 26px rgba(36, 42, 58, 0.22);
+            border-radius: 0.78rem;
+            font-weight: 600;
+        }
+
+        .app-shell .btn-primary:hover {
+            filter: saturate(1.06);
+            transform: translateY(-1px);
+            box-shadow: 0 18px 30px rgba(36, 42, 58, 0.28);
+        }
+
+        .app-shell .btn-outline-primary {
+            border-color: rgba(184, 149, 82, 0.58);
+            color: #6f562c;
+            border-radius: 0.78rem;
+            font-weight: 600;
+        }
+
+        .app-shell .btn-outline-primary:hover {
+            background: rgba(184, 149, 82, 0.13);
+            color: #5e4924;
+            border-color: rgba(184, 149, 82, 0.72);
+        }
+
+        .app-shell .form-control,
+        .app-shell .form-select {
+            border-radius: 0.72rem;
+            border: 1px solid rgba(29, 33, 48, 0.18);
+            background: rgba(255, 255, 255, 0.94);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+        }
+
+        .app-shell .form-control:focus,
+        .app-shell .form-select:focus {
+            border-color: rgba(184, 149, 82, 0.5);
+            box-shadow: 0 0 0 0.22rem rgba(184, 149, 82, 0.16);
+            transform: translateY(-1px);
+        }
+
+        .app-shell .table thead th {
+            border-bottom: 1px solid rgba(16, 34, 29, 0.09);
+            background: rgba(36, 42, 58, 0.06);
+            color: #2c3141;
+        }
+
+        .app-shell .badge {
+            border-radius: 999px;
+        }
+
+        .app-shell .modal-content {
+            border: 1px solid rgba(16, 34, 29, 0.09);
+            border-radius: 1rem;
+            box-shadow: 0 24px 38px rgba(16, 34, 29, 0.16);
+        }
+
+        .navbar {
+            background: var(--glass-bg) !important;
+            backdrop-filter: blur(18px) saturate(160%);
+            -webkit-backdrop-filter: blur(18px) saturate(160%);
+            border-bottom: 1px solid var(--line-soft);
+            height: 76px;
+            box-shadow: 0 10px 28px rgba(27, 30, 42, 0.09);
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.25rem;
+            color: var(--ink-900);
+            letter-spacing: 0.01em;
+            position: relative;
+        }
+
+        .brand-mark {
+            width: 34px;
+            height: 34px;
+            border-radius: 11px;
+            background: var(--brand-gradient);
+            color: #fff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 12px 24px rgba(36, 42, 58, 0.26);
+            transition: transform 0.35s ease;
+        }
+
+        .navbar-brand:hover .brand-mark {
+            transform: rotate(-8deg) scale(1.06);
+        }
+
+        .navbar .nav-link {
+            font-weight: 600;
+            font-size: 0.93rem;
+            color: var(--ink-700) !important;
+            padding: 0.55rem 0.9rem !important;
+            margin: 0 0.18rem;
+            border-radius: 0.7rem;
+            transition: all 0.2s ease;
+        }
+
+        .navbar .nav-link:hover {
+            background: rgba(184, 149, 82, 0.15);
+            color: #2f3446 !important;
+            transform: translateY(-1px);
+        }
+
+        .navbar .nav-link.text-warning {
+            color: #7a5b28 !important;
+            background: rgba(184, 149, 82, 0.2);
+        }
+
+        .navbar .nav-link.text-warning:hover {
+            color: #674a1d !important;
+            background: rgba(184, 149, 82, 0.3);
+        }
+
+        .user-badge {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #f8f4ea;
+            background: linear-gradient(120deg, rgba(36, 42, 58, 0.95), rgba(184, 149, 82, 0.9));
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+        }
+
+        .navbar-toggler {
+            border-color: rgba(36, 42, 58, 0.24);
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 0.7rem;
+        }
+
+        .navbar-collapse {
+            border-radius: 1rem;
+        }
+
+        .app-shell {
+            position: relative;
+            z-index: 1;
+            margin-top: 1.2rem;
+            margin-bottom: 2rem;
+            padding: 0.65rem;
+            border-radius: 1.35rem;
+            background:
+                linear-gradient(160deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.24));
+            border: 1px solid rgba(255, 255, 255, 0.62);
+            box-shadow:
+                0 24px 56px rgba(25, 28, 39, 0.12),
+                inset 0 1px 0 rgba(255, 255, 255, 0.75);
+        }
+
+        .app-shell > main {
+            border-radius: 1.05rem;
+            padding: 0.2rem;
+            background:
+                linear-gradient(180deg, rgba(255, 255, 255, 0.23), rgba(255, 255, 255, 0));
+        }
+
+        .app-shell .sidebar {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(247, 243, 234, 0.85)) !important;
+            border: 1px solid rgba(36, 42, 58, 0.08);
+            box-shadow: 0 10px 22px rgba(27, 30, 42, 0.08);
+        }
+
+        .app-shell .sidebar .nav-link {
+            transition: all 0.2s ease;
+        }
+
+        .app-shell .sidebar .nav-link:hover {
+            transform: translateX(2px);
+        }
+
+        .messages-container .alert {
+            border: 1px solid rgba(36, 42, 58, 0.16);
+            border-radius: 0.95rem;
+            box-shadow: 0 16px 30px rgba(27, 30, 42, 0.09);
+            background: var(--glass-strong);
+            backdrop-filter: blur(10px);
+            animation: slideDown 0.3s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .page-transition {
+            animation: fadeIn 0.45s ease-out;
+        }
+
+        .reveal-up {
+            opacity: 0;
+            transform: translateY(22px);
+            transition: opacity 0.55s ease, transform 0.55s ease;
+        }
+
+        .reveal-up.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .interactive-card {
+            transform-style: preserve-3d;
+            will-change: transform;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .interactive-card:hover {
+            box-shadow: 0 18px 30px rgba(16, 34, 29, 0.14);
+        }
+
+        .magnetic-btn {
+            transition: transform 0.22s ease;
+        }
+
+        .stat-pop {
+            transition: transform 0.2s ease, color 0.2s ease;
+        }
+
+        .stat-pop.done {
+            transform: translateY(-1px) scale(1.03);
+            color: var(--brand-600);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 991.98px) {
+            body {
+                padding-top: 68px;
+            }
+
+            .navbar {
+                height: 68px;
+            }
+
+            .navbar-collapse {
+                margin-top: 0.65rem;
+                padding: 0.7rem;
+                background: var(--glass-strong);
+                border: 1px solid var(--line-soft);
+                box-shadow: 0 18px 36px rgba(27, 30, 42, 0.13);
+            }
+
+            .navbar .nav-link {
+                margin: 0.14rem 0;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .app-shell {
+                margin-top: 0.8rem;
+                padding: 0.4rem;
+            }
+
+            .navbar-brand {
+                font-size: 1.1rem;
+            }
+
+            .brand-mark {
+                width: 30px;
+                height: 30px;
+                border-radius: 9px;
+            }
+
+            .texture-layer {
+                opacity: 0.08;
+            }
+
+            .bg-glow {
+                width: 280px;
+                height: 280px;
+                opacity: 0.5;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .page-transition,
+            .reveal-up,
+            .interactive-card,
+            .magnetic-btn,
+            .stat-pop,
+            .bg-glow {
+                animation: none !important;
+                transition: none !important;
+                transform: none !important;
+            }
+        }
+    </style>
+
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="page-transition">
+<div class="bg-glow"></div>
+<div class="bg-glow secondary"></div>
+<div class="texture-layer"></div>
+
+<nav class="navbar navbar-expand-lg navbar-light fixed-top">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2" href="/">
+            <span class="brand-mark">
+                <i class="bi bi-music-note-beamed"></i>
+            </span>
+            Autism Kids Companion
+        </a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#navbarNav" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto align-items-lg-center">
+
+                {% if user.is_authenticated %}
+                    <li class="nav-item">
+                        <a class="nav-link d-flex align-items-center" href="{% url 'scenarios:list' %}">
+                            <i class="bi bi-images me-2"></i>
+                            Scenarios
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link d-flex align-items-center" href="{% url 'word_games:list' %}">
+                            <i class="bi bi-puzzle me-2"></i>
+                            Word Games
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link d-flex align-items-center" href="{% url 'tasks:task_list' %}">
+                            <i class="bi bi-list-task me-2"></i>
+                            Tasks
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link d-flex align-items-center" href="{% url 'feedback:feedback_list' %}">
+                            <i class="bi bi-chat-dots me-2"></i>
+                            Feedback
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link d-flex align-items-center" href="{% url 'users:medical_record' %}">
+                            <i class="bi bi-journal-medical me-2"></i>
+                            Medical Record
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link text-warning d-flex align-items-center" href="{% url 'users:logout' %}">
+                            <i class="bi bi-box-arrow-right me-2"></i>
+                            Logout
+                        </a>
+                    </li>
+
+                    {% if user.username %}
+                    <li class="nav-item ms-lg-3 mt-2 mt-lg-0">
+                        <span class="badge user-badge rounded-pill d-flex align-items-center px-3 py-2">
+                            <i class="bi bi-person-circle me-2"></i>
+                            {{ user.username|truncatechars:15 }}
+                        </span>
+                    </li>
+                    {% endif %}
+                {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link d-flex align-items-center" href="{% url 'users:login' %}">
+                            <i class="bi bi-box-arrow-in-right me-2"></i>
+                            Login
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link d-flex align-items-center" href="{% url 'users:register' %}">
+                            <i class="bi bi-person-plus me-2"></i>
+                            Register
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container app-shell">
+
+    {% if messages %}
+        <div class="messages-container">
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    <div class="d-flex align-items-center">
+                        {% if message.tags == 'success' %}
+                            <i class="bi bi-check-circle-fill me-3 fs-5 text-success"></i>
+                        {% elif message.tags == 'error' or message.tags == 'danger' %}
+                            <i class="bi bi-exclamation-circle-fill me-3 fs-5 text-danger"></i>
+                        {% elif message.tags == 'warning' %}
+                            <i class="bi bi-exclamation-triangle-fill me-3 fs-5 text-warning"></i>
+                        {% elif message.tags == 'info' %}
+                            <i class="bi bi-info-circle-fill me-3 fs-5 text-info"></i>
+                        {% endif %}
+                        <div class="flex-grow-1">{{ message }}</div>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        setTimeout(() => {
+            const alerts = document.querySelectorAll('.messages-container .alert');
+            alerts.forEach(alert => {
+                const bsAlert = new bootstrap.Alert(alert);
+                bsAlert.close();
+            });
+        }, 5000);
+
+        window.addEventListener('scroll', function() {
+            const navbar = document.querySelector('.navbar');
+            if (!navbar) return;
+
+            if (window.scrollY > 24) {
+                navbar.style.background = 'rgba(255, 255, 255, 0.88)';
+                navbar.style.boxShadow = '0 14px 30px rgba(27, 30, 42, 0.11)';
+            } else {
+                navbar.style.background = 'rgba(255, 255, 255, 0.72)';
+                navbar.style.boxShadow = '0 10px 28px rgba(27, 30, 42, 0.09)';
+            }
+        });
+
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        if (!prefersReducedMotion) {
+            const revealObserver = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        revealObserver.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.12 });
+
+            document.querySelectorAll('.reveal-up').forEach((el) => revealObserver.observe(el));
+
+            document.querySelectorAll('.interactive-card').forEach((card) => {
+                card.addEventListener('mousemove', (event) => {
+                    const rect = card.getBoundingClientRect();
+                    const x = event.clientX - rect.left;
+                    const y = event.clientY - rect.top;
+                    const rotateY = ((x / rect.width) - 0.5) * 6;
+                    const rotateX = ((y / rect.height) - 0.5) * -6;
+                    card.style.transform = `perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-3px)`;
+                });
+
+                card.addEventListener('mouseleave', () => {
+                    card.style.transform = '';
+                });
+            });
+
+            document.querySelectorAll('.magnetic-btn').forEach((btn) => {
+                btn.addEventListener('mousemove', (event) => {
+                    const rect = btn.getBoundingClientRect();
+                    const x = event.clientX - rect.left - (rect.width / 2);
+                    const y = event.clientY - rect.top - (rect.height / 2);
+                    btn.style.transform = `translate(${x * 0.08}px, ${y * 0.08}px)`;
+                });
+                btn.addEventListener('mouseleave', () => {
+                    btn.style.transform = '';
+                });
+            });
+        } else {
+            document.querySelectorAll('.reveal-up').forEach((el) => el.classList.add('is-visible'));
+        }
+
+        document.querySelectorAll('.js-counter').forEach((counterEl) => {
+            const rawValue = (counterEl.dataset.counterTarget || counterEl.textContent || '').trim();
+            const target = parseInt(rawValue.replace(/[^\d-]/g, ''), 10);
+            if (Number.isNaN(target)) return;
+
+            const duration = 950;
+            const startTime = performance.now();
+
+            const tick = (now) => {
+                const progress = Math.min((now - startTime) / duration, 1);
+                const eased = 1 - Math.pow(1 - progress, 3);
+                counterEl.textContent = Math.round(target * eased);
+                if (progress < 1) {
+                    requestAnimationFrame(tick);
+                } else {
+                    counterEl.classList.add('done');
+                }
+            };
+
+            counterEl.classList.add('stat-pop');
+            requestAnimationFrame(tick);
+        });
+    });
+</script>
+
+{% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,561 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Header with Progress -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'word_games:list' %}">Word Games</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Play Game</li>
+                </ol>
+            </nav>
+            
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="h2 mb-2">Word Challenge</h1>
+                    <p class="text-muted mb-0">Select the correct word to win!</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <!-- Timer (optional) -->
+                    <div class="timer-display bg-light rounded-pill px-3 py-1">
+                        <i class="fas fa-clock text-primary me-2"></i>
+                        <span id="timer">02:00</span>
+                    </div>
+                    <button type="button" class="btn btn-outline-info" data-bs-toggle="modal" data-bs-target="#hintsModal">
+                        <i class="fas fa-lightbulb me-1"></i>Need Help?
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Progress Bar -->
+            <div class="progress mb-4" style="height: 8px;">
+                <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                     role="progressbar" 
+                     style="width: 25%"
+                     aria-valuenow="25" 
+                     aria-valuemin="0" 
+                     aria-valuemax="100"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Left Column: Image & Info -->
+        <div class="col-lg-6 mb-4">
+            <!-- Category Badge -->
+            <div class="mb-3">
+                <span class="badge bg-primary px-3 py-2">
+                    <i class="fas fa-tag me-1"></i>{{ game.category|title }}
+                </span>
+            </div>
+            
+            <!-- Main Word Display -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body text-center py-5">
+                    <div class="word-display-container mb-4">
+                        <div class="display-4 fw-bold text-primary mb-3">
+                            Identify The Right Word
+                        </div>
+                        <p class="text-muted">
+                            <i class="fas fa-question-circle me-1"></i>
+                            Study the image and choose the matching option below.
+                        </p>
+                    </div>
+                    
+                    <!-- Game Stats -->
+                    <div class="row text-center">
+                        <div class="col-4">
+                            <div class="stat-box">
+                                <div class="stat-value">100</div>
+                                <div class="stat-label small text-muted">Points</div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="stat-box">
+                                <div class="stat-value">{% if fragments %}{{ fragments|length }}{% else %}4{% endif %}</div>
+                                <div class="stat-label small text-muted">Options</div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="stat-box">
+                                <div class="stat-value">2</div>
+                                <div class="stat-label small text-muted">Minutes</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Image Display -->
+            {% if game.image %}
+            <div class="card border-0 shadow-sm">
+                <div class="card-img-container position-relative overflow-hidden rounded" style="height: 300px;">
+                    <img src="{{ game.image.url }}" 
+                         class="w-100 h-100 object-fit-cover" 
+                         alt="Word game image"
+                         id="gameImage">
+                    <!-- Zoom Overlay -->
+                    <div class="position-absolute bottom-0 end-0 m-3">
+                        <button class="btn btn-sm btn-light rounded-circle" 
+                                onclick="toggleZoom()">
+                            <i class="fas fa-search-plus"></i>
+                        </button>
+                    </div>
+                </div>
+                {% if game.description %}
+                <div class="card-body">
+                    <p class="text-muted small mb-0">
+                        <i class="fas fa-info-circle me-1"></i>
+                        {{ game.description }}
+                    </p>
+                </div>
+                {% endif %}
+            </div>
+            {% else %}
+            <!-- Placeholder when no image -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center py-5">
+                    <div class="image-placeholder bg-light rounded-3 p-5 mb-3">
+                        <i class="fas fa-image fa-3x text-muted opacity-50"></i>
+                    </div>
+                    <p class="text-muted mb-0">
+                        <i class="fas fa-eye-slash me-1"></i>
+                        No image available for this word
+                    </p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        
+        <!-- Right Column: Game Play -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white border-0 py-4">
+                    <h3 class="mb-0">
+                        <i class="fas fa-mouse-pointer me-2 text-primary"></i>
+                        Select the Correct Word
+                    </h3>
+                </div>
+                
+                <div class="card-body">
+                    <!-- Hint Display -->
+                    {% if game.hint %}
+                    <div class="alert alert-warning alert-dismissible fade show mb-4" role="alert">
+                        <div class="d-flex">
+                            <div class="flex-shrink-0">
+                                <i class="fas fa-lightbulb fa-lg mt-1 me-3 text-warning"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h5 class="alert-heading mb-2">💡 Hint Available</h5>
+                                <p class="mb-0">{{ game.hint }}</p>
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Word Options Form -->
+                    <form method="post" action="{% url 'word_games:check_answer' game.id %}" id="gameForm">
+                        {% csrf_token %}
+                        
+                        <div class="options-grid mb-4">
+                            {% for fragment in fragments %}
+                            <div class="option-card-container">
+                                <input type="radio" 
+                                       name="selected_word" 
+                                       value="{{ fragment }}" 
+                                       id="option{{ forloop.counter }}" 
+                                       class="option-input">
+                                <label for="option{{ forloop.counter }}" class="option-card">
+                                    <div class="option-content">
+                                        <div class="option-number">
+                                            {{ forloop.counter }}
+                                        </div>
+                                        <div class="option-text">
+                                            <span class="fs-5 fw-semibold">{{ fragment }}</span>
+                                            {% if fragment|length > 8 %}
+                                            <small class="d-block text-muted mt-1">{{ fragment|length }} letters</small>
+                                            {% endif %}
+                                        </div>
+                                        <div class="option-selector">
+                                            <i class="fas fa-check-circle"></i>
+                                        </div>
+                                    </div>
+                                </label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        
+                        <!-- Selected Word Display -->
+                        <div class="selected-word-display mb-4 d-none">
+                            <div class="alert alert-success">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-check-circle fa-lg me-3 text-success"></i>
+                                    <div>
+                                        <strong>Selected:</strong>
+                                        <span id="selectedWordText" class="ms-2 fs-5 fw-bold"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Action Buttons -->
+                        <div class="d-grid gap-3">
+                            <button type="submit" 
+                                    class="btn btn-primary btn-lg btn-hover-lift submit-btn"
+                                    disabled>
+                                <i class="fas fa-paper-plane me-2"></i>
+                                Submit Answer
+                            </button>
+                            
+                            <div class="d-flex gap-2">
+                                <button type="button" 
+                                        class="btn btn-outline-secondary flex-fill"
+                                        onclick="shuffleOptions()">
+                                    <i class="fas fa-random me-2"></i>
+                                    Shuffle Options
+                                </button>
+                                <button type="button" 
+                                        class="btn btn-outline-warning flex-fill"
+                                        onclick="showHint()"
+                                        {% if not game.hint %}disabled{% endif %}>
+                                    <i class="fas fa-lightbulb me-2"></i>
+                                    Show Hint Again
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                    
+                    <!-- Game Instructions -->
+                    <div class="mt-5 pt-4 border-top">
+                        <h6 class="text-muted mb-3">
+                            <i class="fas fa-info-circle me-2"></i>Game Instructions
+                        </h6>
+                        <ul class="list-group list-group-flush small">
+                            <li class="list-group-item border-0 ps-0">
+                                <i class="fas fa-check-circle text-success me-2"></i>
+                                Select the word that matches the one shown above
+                            </li>
+                            <li class="list-group-item border-0 ps-0">
+                                <i class="fas fa-check-circle text-success me-2"></i>
+                                You can only select one option
+                            </li>
+                            <li class="list-group-item border-0 ps-0">
+                                <i class="fas fa-check-circle text-success me-2"></i>
+                                Submit your answer when you're confident
+                            </li>
+                            <li class="list-group-item border-0 ps-0">
+                                <i class="fas fa-check-circle text-success me-2"></i>
+                                Use hints if you need help
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Image Zoom Modal -->
+<div class="modal fade" id="imageZoomModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Image Preview</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center p-0">
+                {% if game.image %}
+                <img src="{{ game.image.url }}" 
+                     class="img-fluid w-100" 
+                     alt="{{ game.correct_word }}">
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Hints Modal -->
+<div class="modal fade" id="hintsModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Game Help & Tips</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <h6>
+                        <i class="fas fa-lightbulb text-warning me-2"></i>
+                        Strategy Tips
+                    </h6>
+                    <ul class="small text-muted">
+                        <li class="mb-2">Look at the word length and compare with options</li>
+                        <li class="mb-2">Check for similar sounding words</li>
+                        <li class="mb-2">Consider the category for context clues</li>
+                        <li class="mb-2">Eliminate obviously wrong options first</li>
+                    </ul>
+                </div>
+                
+                {% if game.hint %}
+                <div class="alert alert-warning">
+                    <h6 class="alert-heading">Current Hint:</h6>
+                    <p class="mb-0">{{ game.hint }}</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.word-display-container {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border-radius: 1rem;
+    padding: 2rem;
+    border: 2px dashed #dee2e6;
+}
+.stat-box {
+    padding: 1rem;
+}
+.stat-value {
+    font-size: 1.75rem;
+    font-weight: bold;
+    color: #0d6efd;
+}
+.stat-label {
+    margin-top: 0.25rem;
+}
+.btn-hover-lift {
+    transition: all 0.3s ease;
+}
+.btn-hover-lift:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(13, 110, 253, 0.3);
+}
+.options-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1rem;
+}
+.option-input {
+    display: none;
+}
+.option-card {
+    display: block;
+    background: white;
+    border: 2px solid #e9ecef;
+    border-radius: 0.75rem;
+    padding: 1.25rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    height: 100%;
+}
+.option-card:hover {
+    border-color: #0d6efd;
+    background-color: #f8f9fa;
+    transform: translateY(-2px);
+}
+.option-input:checked + .option-card {
+    border-color: #0d6efd;
+    background-color: rgba(13, 110, 253, 0.05);
+    box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.1);
+}
+.option-content {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+.option-number {
+    width: 40px;
+    height: 40px;
+    background: #e9ecef;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    color: #6c757d;
+    flex-shrink: 0;
+}
+.option-input:checked + .option-card .option-number {
+    background: #0d6efd;
+    color: white;
+}
+.option-text {
+    flex-grow: 1;
+}
+.option-selector {
+    color: transparent;
+    transition: color 0.3s ease;
+}
+.option-input:checked + .option-card .option-selector {
+    color: #0d6efd;
+}
+.timer-display {
+    font-family: 'Courier New', monospace;
+    font-weight: bold;
+    font-size: 1.1rem;
+}
+.card-img-container {
+    transition: transform 0.3s ease;
+}
+.card-img-container:hover img {
+    transform: scale(1.02);
+}
+.image-placeholder {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+}
+.progress-bar-animated {
+    animation: progress-animation 1s linear infinite;
+}
+@keyframes progress-animation {
+    0% { background-position: 0 0; }
+    100% { background-position: 40px 0; }
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Timer functionality (optional)
+    let timeLeft = 120; // 2 minutes in seconds
+    const timerElement = document.getElementById('timer');
+    
+    function updateTimer() {
+        const minutes = Math.floor(timeLeft / 60);
+        const seconds = timeLeft % 60;
+        timerElement.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        
+        if (timeLeft > 0) {
+            timeLeft--;
+            setTimeout(updateTimer, 1000);
+        } else {
+            // Time's up - auto-submit
+            document.getElementById('gameForm').submit();
+        }
+    }
+    
+    // Start timer
+    // updateTimer(); // Uncomment to enable timer
+    
+    // Option selection handling
+    const optionInputs = document.querySelectorAll('.option-input');
+    const submitBtn = document.querySelector('.submit-btn');
+    const selectedWordText = document.getElementById('selectedWordText');
+    const selectedWordDisplay = document.querySelector('.selected-word-display');
+    
+    optionInputs.forEach(input => {
+        input.addEventListener('change', function() {
+            // Enable submit button
+            submitBtn.disabled = false;
+            
+            // Show selected word
+            const selectedLabel = document.querySelector(`label[for="${this.id}"]`);
+            const selectedWord = selectedLabel.querySelector('.option-text span').textContent;
+            selectedWordText.textContent = selectedWord;
+            selectedWordDisplay.classList.remove('d-none');
+            
+            // Scroll to submit button
+            submitBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+    });
+    
+    // Add keyboard shortcuts
+    document.addEventListener('keydown', function(e) {
+        // Number keys 1-4 select options
+        if (e.key >= '1' && e.key <= '4') {
+            const optionIndex = parseInt(e.key) - 1;
+            if (optionIndex < optionInputs.length) {
+                optionInputs[optionIndex].checked = true;
+                optionInputs[optionIndex].dispatchEvent(new Event('change'));
+            }
+        }
+        
+        // Enter key submits form
+        if (e.key === 'Enter' && !submitBtn.disabled) {
+            submitBtn.click();
+        }
+        
+        // Space bar shuffles options
+        if (e.key === ' ' && !e.target.matches('input, textarea, button')) {
+            e.preventDefault();
+            shuffleOptions();
+        }
+    });
+});
+
+function shuffleOptions() {
+    const optionsContainer = document.querySelector('.options-grid');
+    const optionCards = Array.from(document.querySelectorAll('.option-card-container'));
+    
+    // Clear selection
+    const selectedInput = document.querySelector('.option-input:checked');
+    if (selectedInput) {
+        selectedInput.checked = false;
+        document.querySelector('.submit-btn').disabled = true;
+        document.querySelector('.selected-word-display').classList.add('d-none');
+    }
+    
+    // Shuffle array using Fisher-Yates algorithm
+    for (let i = optionCards.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        optionsContainer.appendChild(optionCards[j]);
+    }
+    
+    // Update option numbers
+    document.querySelectorAll('.option-card-container').forEach((container, index) => {
+        const numberElement = container.querySelector('.option-number');
+        const inputElement = container.querySelector('.option-input');
+        const labelElement = container.querySelector('.option-card label');
+        
+        if (numberElement) numberElement.textContent = index + 1;
+        if (inputElement) {
+            inputElement.id = `option${index + 1}`;
+            if (labelElement) labelElement.htmlFor = `option${index + 1}`;
+        }
+    });
+}
+
+function toggleZoom() {
+    const zoomModal = new bootstrap.Modal(document.getElementById('imageZoomModal'));
+    zoomModal.show();
+}
+
+function showHint() {
+    const hintAlert = document.querySelector('.alert-warning');
+    if (hintAlert && hintAlert.classList.contains('alert-dismissible')) {
+        // Show the hint alert if it was dismissed
+        hintAlert.classList.remove('d-none');
+        hintAlert.classList.add('show');
+        
+        // Scroll to hint
+        hintAlert.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        
+        // Auto-hide after 5 seconds
+        setTimeout(() => {
+            const closeBtn = hintAlert.querySelector('.btn-close');
+            if (closeBtn) closeBtn.click();
+        }, 5000);
+    } else {
+        // Show modal with hint
+        const hintsModal = new bootstrap.Modal(document.getElementById('hintsModal'));
+        hintsModal.show();
+    }
+}
+
+// Add animation to word display
+const wordDisplay = document.querySelector('.display-4');
+if (wordDisplay) {
+    setTimeout(() => {
+        wordDisplay.classList.add('animate__animated', 'animate__pulse');
+    }, 1000);
+}
+</script>
+{% endblock %}
